@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Weihnachts-Mathe-Mission</title>
+<meta name="claude:search" content="Ein weihnachtliches Lernspiel für Tablets mit drei Leveln: Multiple-Choice-Aufgaben zur Prozentrechnung, zum Aufstellen einfacher Terme und Rätsel. Teams geben sich einen Fantasienamen, sammeln Punkte, bekommen Tipps nach Fehlversuchen und sehen am Ende ein Ranking. Tannengrüne Oberfläche mit Schneefall, Sternen und roten Akzenten, ähnlich einem digitalen Escape-Room oder Quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0f4a36,#0a2a20);--card:light-dark(#fffdf8,#14382c);--ink:light-dark(#173027,#eef6f1);--soft:light-dark(#5b6f66,#a9c2b6);--red:#c8102e;--red2:light-dark(#a00d25,#ff5a6e);--gold:#f2c230;--ok:light-dark(#1f7a4a,#5fd19a);--line:light-dark(#e4dccb,#2a5546)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.deko{font-family:"Mountains of Christmas",Fredoka,serif;line-height:1.05;margin:0}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 20px;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#snow i{position:absolute;top:-10px;color:#fff;opacity:.8;animation:fall linear infinite;font-style:normal}
+@keyframes fall{to{transform:translate(30px,105vh) rotate(180deg)}}
+main{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:18px 16px 60px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#fff;margin-bottom:16px}
+header.top .deko{font-size:clamp(28px,5vw,40px);color:#fff}
+.chip{background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:6px 14px;font-weight:600;font-size:16px}
+.chip b{color:var(--gold)}
+.card{background:var(--card);border-radius:22px;padding:clamp(18px,4vw,32px);box-shadow:0 10px 30px rgba(0,0,0,.25);position:relative}
+.card+.card{margin-top:16px}
+.btn{background:var(--red);color:#fff}
+.btn:hover{filter:brightness(1.08)}
+.btn2{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--soft)}
+</style>
+<div id="snow" aria-hidden="true"></div>
+<main>
+<header class="top">
+  <div class="deko">★ Weihnachts-Mathe-Mission</div>
+  <div class="row" id="hud"></div>
+</header>
+
+<style>
+#start .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+#start h1{font-size:clamp(36px,6vw,52px);color:var(--red2)}
+#start svg{width:100%;height:auto;max-height:280px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.rules div{border:2px dashed var(--line);border-radius:14px;padding:10px 12px;font-size:15px}
+.rules b{display:block;font-size:17px}
+label.big{display:block;font-weight:600;margin:6px 0}
+#teamName{width:100%;font-size:20px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);min-height:52px}
+@media(max-width:640px){#start .hero{grid-template-columns:1fr}#start svg{max-height:180px}.rules{grid-template-columns:1fr}}
+</style>
+<section id="start" class="card hidden">
+  <div class="hero">
+    <div>
+      <h1>Rettet Weihnachten!</h1>
+      <p>Der Weihnachtsmann hat seine Rechenbücher verloren, und die Wichtel kommen mit Preisen, Rabatten und Rätseln nicht mehr klar. Löst als Team die Aufgaben in drei Leveln und bringt die Geschenke rechtzeitig zum Schlitten.</p>
+    </div>
+    <svg viewBox="0 0 300 240" role="img" aria-label="Geschmückter Tannenbaum mit Geschenken">
+      <polygon points="150,14 158,30 176,30 162,40 167,57 150,47 133,57 138,40 124,30 142,30" fill="#f2c230"/>
+      <polygon points="150,48 92,120 118,120 70,178 108,178 56,220 244,220 192,178 230,178 182,120 208,120" fill="#1f7a4a"/>
+      <polygon points="150,48 92,120 118,120 70,178 108,178 56,220 150,220" fill="#196a3f"/>
+      <path d="M100 122 Q150 140 200 118 M80 180 Q150 200 222 176" stroke="#f2c230" stroke-width="4" fill="none"/>
+      <g fill="#c8102e"><circle cx="128" cy="100" r="7"/><circle cx="176" cy="150" r="8"/><circle cx="110" cy="196" r="8"/><circle cx="196" cy="204" r="7"/></g>
+      <g fill="#fff"><circle cx="160" cy="92" r="5"/><circle cx="122" cy="156" r="6"/><circle cx="160" cy="206" r="6"/></g>
+      <rect x="138" y="220" width="24" height="16" fill="#6b3f1d"/>
+      <rect x="40" y="196" width="40" height="40" rx="4" fill="#c8102e"/><rect x="57" y="196" width="6" height="40" fill="#f2c230"/>
+      <rect x="226" y="206" width="44" height="30" rx="4" fill="#f2c230"/><rect x="245" y="206" width="6" height="30" fill="#c8102e"/>
+    </svg>
+  </div>
+  <div class="rules">
+    <div><b>3 Level + Bonus</b>Wichtelwerkstatt, Rentierstall, Nordpol. Wer schnell ist, knackt danach das geheime Bonus-Level.</div>
+    <div><b>2 Versuche</b>Nach einem Fehler gibt es einen Tipp. Richtig im 2. Versuch = halbe Punkte.</div>
+    <div><b>Zeitbonus</b>Schafft ihr alle Level in weniger als 35 Minuten, gibt es Extrapunkte.</div>
+  </div>
+  <form id="nameForm">
+    <label class="big" for="teamName">Euer Team-Name (ein erfundener Name, nicht eure echten Namen!)</label>
+    <input id="teamName" maxlength="22" autocomplete="off" placeholder="z. B. Die Zimtsterne">
+    <div class="row" style="margin-top:12px">
+      <button type="submit" class="btn">Los geht's ★</button>
+      <button type="button" class="btn2" id="suggest">Namen vorschlagen</button>
+    </div>
+    <p id="nameErr" class="muted" role="alert"></p>
+  </form>
+</section>
+
+<style>
+.levels{display:grid;gap:14px}
+.lvl{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:16px;align-items:center;border-radius:18px;padding:16px;border:2px solid var(--line)}
+.lvl .ico{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:#fff;font-size:30px;font-weight:700}
+.lvl h2{font-size:30px}
+.lvl.locked{opacity:.55}
+.lvl.extra{border:3px dashed var(--red)}
+.lvl.extra .ico{background:var(--red)}
+.lvl .tag{margin-bottom:4px}
+.lvl.done .ico{background:var(--gold);color:#173027}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar span{display:block;height:100%;background:var(--red)}
+@media(max-width:560px){.lvl{grid-template-columns:56px minmax(0,1fr)}.lvl .ico{width:56px;height:56px;font-size:24px}.lvl button{grid-column:1/-1}}
+</style>
+<section id="map" class="card hidden">
+  <h2 style="font-size:clamp(30px,5vw,42px);color:var(--red2)">Eure Mission</h2>
+  <p class="muted" id="mapHint"></p>
+  <div class="levels" id="levels"></div>
+  <div class="row" style="margin-top:20px;justify-content:space-between">
+    <span class="muted">Die Stunde ist gleich vorbei?</span>
+    <button class="btn2" id="finishEarly">Jetzt beenden und ins Ranking</button>
+  </div>
+</section>
+
+<style>
+.qhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tag{display:inline-block;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;background:var(--bg);color:#fff}
+.tag.r{background:var(--red)}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.half{background:var(--gold)}.dots i.no{background:var(--red)}.dots i.cur{outline:3px solid var(--gold)}
+#qText{font-size:clamp(19px,2.6vw,22px);margin:14px 0 18px;white-space:pre-line}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opts button{background:transparent;color:var(--ink);border:2px solid var(--line);text-align:left;font-weight:500;font-size:18px;min-height:64px;padding:12px 16px}
+.opts button:hover:not(:disabled){border-color:var(--red)}
+.opts button.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.opts button.wrong{background:var(--red);border-color:var(--red);color:#fff;text-decoration:line-through}
+.opts button:disabled{cursor:default}
+.box{border-radius:14px;padding:12px 16px;margin-top:16px}
+.hint{background:light-dark(#fff4cc,#3b3410);border:2px solid var(--gold)}
+.expl{background:light-dark(#e6f4ec,#173f2d);border:2px solid var(--ok)}
+.bad{background:light-dark(#fde5e8,#45161e);border:2px solid var(--red)}
+@media(max-width:560px){.opts{grid-template-columns:1fr}}
+</style>
+<section id="quiz" class="card hidden">
+  <div class="qhead">
+    <div class="row"><span class="tag" id="qLevel"></span><span class="tag r" id="qType"></span></div>
+    <div class="dots" id="dots"></div>
+  </div>
+  <p id="qText"></p>
+  <div class="opts" id="opts"></div>
+  <div id="fb"></div>
+  <div class="row" style="margin-top:18px;justify-content:flex-end">
+    <button class="btn hidden" id="next">Weiter ➜</button>
+  </div>
+</section>
+
+<style>
+#lvlDone{text-align:center}
+#lvlDone h2{font-size:clamp(34px,6vw,48px);color:var(--red2)}
+.big{font-size:44px;font-weight:700;color:var(--red2)}
+.stars{font-size:40px;color:var(--gold);letter-spacing:6px}
+</style>
+<section id="lvlDone" class="card hidden">
+  <div class="stars" id="ldStars"></div>
+  <h2 id="ldTitle"></h2>
+  <p id="ldText"></p>
+  <button class="btn" id="ldBack">Zur Mission</button>
+</section>
+
+<style>
+#end h2{font-size:clamp(34px,6vw,48px);color:var(--red2)}
+.score{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.score>div{flex:1 1 100px}.score>div:last-child{flex-basis:100%}
+.teacher{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:center;background:var(--gold);color:#173027;border-radius:18px;padding:18px 20px;margin:4px 0 22px}
+.teacher svg{width:64px;height:64px}
+.teacher b{display:block;font-size:clamp(21px,3vw,26px);line-height:1.2}
+.teacher span{font-size:17px}
+.score div{border-radius:14px;background:var(--bg);color:#fff;padding:12px;text-align:center}
+.score b{display:block;font-size:28px;color:var(--gold)}
+.score small{font-size:14px}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right}
+tr.me td{background:light-dark(#fff4cc,#3b3410);font-weight:700}
+.medal{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:700;background:var(--line)}
+.m1{background:var(--gold);color:#173027}.m2{background:#c9d1d6;color:#173027}.m3{background:#d08a4e;color:#fff}
+@media(max-width:560px){.score{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="end" class="card hidden">
+  <h2 id="endTitle">Mission erfüllt!</h2>
+  <p id="endRank" style="font-size:20px"></p>
+  <div class="score" id="scoreBox"></div>
+  <div class="teacher" role="status">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#c8102e"/><path d="M20 22h24v16H30l-8 7v-7h-2z" fill="#fff"/></svg>
+    <div><b id="teacherMsg">Teilt jetzt eurer Lehrkraft eure Punktzahl mit!</b><span>Sie trägt alle Ergebnisse ins Klassen-Ranking ein. Lasst diese Seite dafür bitte geöffnet.</span></div>
+  </div>
+  <h2 style="font-size:32px;margin-top:10px">Teams auf diesem Tablet</h2>
+  <p class="muted" id="rankInfo">Ranking wird geladen …</p>
+  <table><thead><tr><th>Platz</th><th>Team</th><th class="n">Level</th><th class="n">Punkte</th></tr></thead><tbody id="rankBody"></tbody></table>
+  <div class="row" style="margin-top:20px;justify-content:space-between">
+    <button class="btn2" id="backMap">Zurück zur Mission</button>
+    <button class="btn2" id="newTeam">Neues Team starten</button>
+  </div>
+  <div id="confirmNew" class="box bad hidden">
+    Wirklich neu starten? Euer Ergebnis bleibt im Ranking, aber der Spielstand auf diesem Tablet wird gelöscht.
+    <div class="row" style="margin-top:10px"><button class="btn" id="yesNew">Ja, neu starten</button><button class="btn2" id="noNew">Abbrechen</button></div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+/* ---------- Aufgaben ---------- */
+const LEVELS=[
+ {name:"Wichtelwerkstatt",pts:10,icon:"1",tasks:[
+  {t:"Prozentrechnung",q:"Ein Weihnachtsbaum kostet 40 €. Der Händler gibt 10 % Rabatt.\nWie viel Euro spart man?",o:["4 €","10 €","36 €","0,40 €"],h:"10 % sind ein Zehntel. Teile den Grundwert durch 10.",e:"Prozentwert = 40 € · 10 % = 40 € · 0,10 = 4 €."},
+  {t:"Rätsel",q:"Wie geht die Zahlenfolge weiter?\n2, 4, 8, 16, …",o:["32","24","18","20"],h:"Schau, was von einer Zahl zur nächsten passiert: Wird addiert oder multipliziert?",e:"Jede Zahl wird verdoppelt: 16 · 2 = 32."},
+  {t:"Prozentrechnung",q:"In der Klasse 7b sind 25 Schülerinnen und Schüler. 5 davon haben schon alle Geschenke gekauft.\nWie viel Prozent sind das?",o:["20 %","5 %","25 %","50 %"],h:"Prozentsatz = Prozentwert : Grundwert. Rechne 5 : 25.",e:"5 : 25 = 0,2 = 20 %."},
+  {t:"Rätsel",q:"Was wird nasser, je mehr es trocknet?",o:["Ein Handtuch","Ein Schneemann","Ein Regenschirm","Eine Kerze"],h:"Denk an etwas aus dem Badezimmer.",e:"Ein Handtuch trocknet andere ab und wird dabei selbst nass."},
+  {t:"Terme",q:"Ein Schoko-Weihnachtsmann kostet x €. Lena kauft 4 Stück.\nWelcher Term beschreibt den Gesamtpreis?",o:["4 · x","4 + x","x : 4","x − 4"],h:"4 Stück zum gleichen Preis: Du nimmst den Preis 4-mal.",e:"4 Stück zu je x € kosten 4 · x €."},
+  {t:"Rätsel",q:"Welcher Begriff passt nicht in die Reihe?\nLametta, Rentier, Sonnencreme, Schlitten",o:["Sonnencreme","Lametta","Rentier","Schlitten"],h:"Drei Begriffe haben mit Weihnachten und Winter zu tun.",e:"Sonnencreme braucht man im Sommer, alles andere gehört zu Weihnachten."},
+  {t:"Terme",q:"Tom hat x € gespart. Von seiner Oma bekommt er 15 € dazu.\nWelcher Term beschreibt, wie viel Geld er jetzt hat?",o:["x + 15","15 · x","x − 15","15 − x"],h:"„Dazubekommen“ heißt: Es wird mehr. Welche Rechenart passt?",e:"Zum Ersparten x kommen 15 € dazu: x + 15."},
+  {t:"Rätsel",q:"Heiligabend 2026 (24.12.) ist ein Donnerstag.\nWelcher Wochentag ist Silvester (31.12.)?",o:["Donnerstag","Freitag","Mittwoch","Samstag"],h:"Wie viele Tage liegen zwischen dem 24. und dem 31.? Und wie viele Tage hat eine Woche?",e:"Zwischen dem 24. und 31. liegen genau 7 Tage, also eine Woche. Darum ist es wieder Donnerstag."}
+ ]},
+ {name:"Rentierstall",pts:20,icon:"2",tasks:[
+  {t:"Prozentrechnung",q:"Eine Winterjacke kostet 80 €. Im Weihnachtsverkauf gibt es 25 % Rabatt.\nWie viel kostet die Jacke jetzt?",o:["60 €","20 €","55 €","75 €"],h:"Verminderter Grundwert: 100 % − 25 % = 75 %. Rechne 80 € · 0,75.",e:"80 € · 0,75 = 60 €. (Rabatt: 20 €, also 80 € − 20 € = 60 €.)"},
+  {t:"Rätsel",q:"Drei Wichtel: Anton, Berta und Carl. Einer von ihnen hat die Plätzchen genascht.\nAnton: „Ich war es nicht.“\nBerta: „Carl war es.“\nCarl: „Berta lügt.“\nGenau EINER sagt die Wahrheit. Wer hat genascht?",o:["Anton","Berta","Carl","Das kann man nicht sagen"],h:"Probiere jede Möglichkeit aus: Nimm an, Anton war es. Welche Aussagen stimmen dann? Zähle die wahren Aussagen.",e:"War es Anton, dann lügen Anton und Berta, nur Carl sagt die Wahrheit: genau einer. Bei Berta oder Carl wären es jeweils zwei wahre Aussagen."},
+  {t:"Prozentrechnung",q:"Schlittschuhe sind um 30 % reduziert. Dadurch spart man 18 €.\nWie viel haben die Schlittschuhe vorher gekostet?",o:["60 €","54 €","48 €","78 €"],h:"Gesucht ist der Grundwert. 30 % entsprechen 18 €. Wie viel sind dann 10 %? Und 100 %?",e:"30 % = 18 €, also 10 % = 6 € und 100 % = 60 €. (Grundwert = 18 € : 0,30 = 60 €.)"},
+  {t:"Rätsel",q:"Welcher Buchstabe kommt als Nächstes?\nJ, F, M, A, M, J, J, A, …",o:["S","O","N","J"],h:"Denk an etwas, das es 12-mal im Jahr gibt.",e:"Das sind die Anfangsbuchstaben der Monate: Januar, Februar, … August, September."},
+  {t:"Terme",q:"Eine Kinokarte kostet x €, ein Popcorn 5 €. Drei Freunde kaufen jeder eine Karte und ein Popcorn.\nWelcher Term beschreibt den Gesamtpreis?",o:["3 · (x + 5)","3 · x + 5","x + 15","3 + x + 5"],h:"Was zahlt EINE Person? Und das Ganze dann für drei Personen.",e:"Eine Person zahlt x + 5. Drei Personen zahlen 3 · (x + 5)."},
+  {t:"Rätsel",q:"Ich denke mir eine Zahl. Ich verdopple sie und addiere 7. Heraus kommt 31.\nWelche Zahl habe ich mir gedacht?",o:["12","19","14","24"],h:"Rechne rückwärts: Erst die 7 wieder abziehen, dann halbieren.",e:"31 − 7 = 24, 24 : 2 = 12. Probe: 12 · 2 + 7 = 31."},
+  {t:"Terme",q:"Ein Handy kostet x €. Im Angebot gibt es 20 % Rabatt.\nWelcher Term beschreibt den neuen Preis?",o:["0,8 · x","x − 20","0,2 · x","x − 0,2"],h:"Nach 20 % Rabatt zahlt man noch 80 % des Preises.",e:"100 % − 20 % = 80 % = 0,8. Neuer Preis: 0,8 · x. (0,2 · x wäre nur der Rabatt.)"},
+  {t:"Rätsel",q:"Wie geht die Zahlenfolge weiter?\n1, 1, 2, 3, 5, 8, …",o:["13","11","10","16"],h:"Schau dir immer zwei Zahlen nebeneinander an und die Zahl danach.",e:"Jede Zahl ist die Summe der beiden davor: 5 + 8 = 13."}
+ ]},
+ {name:"Nordpol",pts:30,icon:"3",tasks:[
+  {t:"Prozentrechnung",q:"Ein Spiel kostet netto 50 €. Dazu kommen 19 % Umsatzsteuer.\nWie hoch ist der Bruttopreis?",o:["59,50 €","69,00 €","50,19 €","9,50 €"],h:"Vermehrter Grundwert: 100 % + 19 % = 119 %. Rechne 50 € · 1,19.",e:"50 € · 1,19 = 59,50 €. (9,50 € ist nur die Steuer.)"},
+  {t:"Rätsel",q:"Drei Geschenke liegen unterm Baum: rot, grün und gold. Darin sind ein Buch, ein Ball und ein Spiel.\n• Im grünen Geschenk ist weder das Buch noch der Ball.\n• Im roten Geschenk ist nicht das Buch.\nWas ist im goldenen Geschenk?",o:["Das Buch","Der Ball","Das Spiel","Das kann man nicht sagen"],h:"Fang beim grünen Geschenk an: Was bleibt dafür übrig?",e:"Grün: weder Buch noch Ball, also Spiel. Rot: nicht Buch, also Ball. Gold: das Buch."},
+  {t:"Prozentrechnung",q:"Eine Spielkonsole kostet 357 € inklusive 19 % Umsatzsteuer.\nWie hoch ist der Nettopreis (ohne Steuer)?",o:["300,00 €","289,17 €","338,00 €","424,83 €"],h:"Der Bruttopreis von 357 € entspricht 119 %. Rechne 357 € : 1,19.",e:"357 € : 1,19 = 300 €. Achtung: 357 € · 0,81 ist falsch, weil die 19 % vom Nettopreis berechnet werden."},
+  {t:"Rätsel",q:"3 Wichtel packen in 3 Minuten 3 Geschenke ein.\nWie lange brauchen 100 Wichtel für 100 Geschenke?",o:["3 Minuten","100 Minuten","33 Minuten","1 Minute"],h:"Wie lange braucht EIN Wichtel für EIN Geschenk?",e:"Jeder Wichtel braucht 3 Minuten für ein Geschenk. 100 Wichtel packen gleichzeitig je eines, also auch 3 Minuten."},
+  {t:"Terme",q:"Ein Stand auf dem Weihnachtsmarkt zahlt 80 € Standmiete. Für jeden verkauften Becher Kinderpunsch verdient er 3 €. x ist die Anzahl der verkauften Becher.\nWelcher Term beschreibt den Gewinn, und wie hoch ist er bei 50 Bechern?",o:["3 · x − 80  →  70 €","80 − 3 · x  →  −70 €","3 · x + 80  →  230 €","3 · (x − 80)  →  −90 €"],h:"Einnahmen: 3 € pro Becher. Davon geht die Miete ab. Setze dann 50 für x ein.",e:"Gewinn = 3 · x − 80. Bei 50 Bechern: 3 · 50 − 80 = 150 − 80 = 70 €."},
+  {t:"Rätsel",q:"Ein Lebkuchenherz und ein Becher Kinderpunsch kosten zusammen 5,50 €. Das Herz kostet 5 € mehr als der Punsch.\nWas kostet der Punsch?",o:["0,25 €","0,50 €","0,75 €","1,00 €"],h:"Vorsicht, Falle! Mach die Probe: Wenn der Punsch 0,50 € kostet, was kostet dann das Herz, und was beides zusammen?",e:"Punsch 0,25 €, Herz 5,25 € (5 € mehr). Zusammen 5,50 €. Bei 0,50 € wären es 0,50 € + 5,50 € = 6,00 €."}
+ ]},
+ {name:"Geheimbüro des Weihnachtsmanns",pts:40,icon:"4",extra:true,tasks:[
+  {t:"Prozentrechnung",q:"Ein Schlitten kostet 100 €. Im November wird der Preis um 20 % erhöht. Im Dezember wird der neue Preis um 20 % gesenkt.\nWie viel kostet der Schlitten jetzt?",o:["96 €","100 €","104 €","80 €"],h:"Achtung: Die Senkung wird vom NEUEN Preis berechnet. Rechne Schritt für Schritt: erst 100 € · 1,2, dann das Ergebnis · 0,8.",e:"100 € · 1,2 = 120 €. 120 € · 0,8 = 96 €. Weil die 20 % beim zweiten Mal von 120 € berechnet werden, ist der Preis am Ende niedriger als vorher."},
+  {t:"Rätsel",q:"Der Weihnachtsmann ist heute 4-mal so alt wie sein Lieblingswichtel. In 20 Jahren ist er nur noch doppelt so alt wie der Wichtel.\nWie alt ist der Wichtel heute?",o:["10 Jahre","20 Jahre","5 Jahre","15 Jahre"],h:"Probiere die Antworten aus: Wie alt wäre dann der Weihnachtsmann heute? Und wie alt sind beide in 20 Jahren?",e:"Wichtel 10, Weihnachtsmann 40. In 20 Jahren: Wichtel 30, Weihnachtsmann 60, das ist genau doppelt so alt."},
+  {t:"Prozentrechnung",q:"Ein Händler bestellt Christbaumkugeln. Der Listenpreis beträgt netto 200 €. Er bekommt 10 % Rabatt. Danach kommen 19 % Umsatzsteuer dazu.\nWie viel muss er bezahlen?",o:["214,20 €","218,00 €","180,00 €","238,00 €"],h:"Zwei Schritte nacheinander: Erst den Rabatt abziehen (· 0,9), dann die Steuer auf den neuen Betrag aufschlagen (· 1,19).",e:"200 € · 0,9 = 180 €. 180 € · 1,19 = 214,20 €. (218 € wäre falsch, weil man 19 % und 10 % nicht einfach verrechnen darf.)"},
+  {t:"Rätsel",q:"Ein Schneehaufen im Hof verdoppelt sich jeden Tag. Nach 10 Tagen ist der ganze Hof voller Schnee.\nNach wie vielen Tagen war der Hof halb voll?",o:["9 Tage","5 Tage","8 Tage","2 Tage"],h:"Denk rückwärts: Wenn sich der Haufen jeden Tag verdoppelt, wie voll war der Hof einen Tag VOR dem 10. Tag?",e:"Am 10. Tag ist der Hof voll. Da sich der Schnee täglich verdoppelt, war er am Tag davor, also nach 9 Tagen, halb voll."},
+  {t:"Terme",q:"Lisa hat x €. Sie gibt die Hälfte für Geschenke aus und danach noch 8 € für Geschenkpapier.\nWelcher Term beschreibt ihr Restgeld, und wie viel bleibt bei x = 50 übrig?",o:["x : 2 − 8  →  17 €","(x − 8) : 2  →  21 €","x − 2 − 8  →  40 €","2 · x − 8  →  92 €"],h:"Nach dem Ausgeben der Hälfte bleibt die Hälfte übrig: x : 2. Was passiert danach mit den 8 €? Setze dann 50 ein.",e:"Restgeld = x : 2 − 8. Bei x = 50: 50 : 2 − 8 = 25 − 8 = 17 €."},
+  {t:"Rätsel",q:"Es gehört dir, aber andere benutzen es viel häufiger als du selbst.\nWas ist es?",o:["Dein Name","Dein Handy","Dein Fahrrad","Dein Schulbuch"],h:"Andere sagen es, wenn sie mit dir sprechen oder über dich reden.",e:"Dein Name: Du benutzt ihn selten, alle anderen ständig, wenn sie dich rufen."}
+ ]}
+];
+const CORE=3;
+const NAMES=["Die Zimtsterne","Rentier-Rakete","Team Lebkuchen","Die Schneeflöckchen","Polarpinguine","Glühwürmchen-Crew","Die Nussknacker","Team Lametta","Plätzchen-Profis","Die Eiszapfen","Schlitten-Express","Vanillekipferl"];
+const KEY="wmm-state-v1",LKEY="wmm-local-ranking-v1",BONUS_MIN=35;
+
+/* ---------- Zustand ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let S=null,cur=null,tries=0,order=[];
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const levelPts=l=>S.res[l].reduce((s,r)=>s+(r==="ok"?LEVELS[l].pts:r==="half"?LEVELS[l].pts/2:0),0);
+const lvlDone=l=>(S.res[l]||[]).length===LEVELS[l].tasks.length;
+const allDone=()=>LEVELS.slice(0,CORE).every((L,l)=>lvlDone(l));
+const levelsDone=()=>LEVELS.filter((L,l)=>S.res[l].length===L.tasks.length).length;
+const bonus=()=>{if(!allDone())return 0;const min=Math.floor(((S.end||Date.now())-S.start)/60000);return Math.min(30,Math.max(0,(BONUS_MIN-min)*2))};
+const total=()=>LEVELS.reduce((s,L,l)=>s+levelPts(l),0)+bonus();
+const MAX=LEVELS.slice(0,CORE).reduce((s,L)=>s+L.pts*L.tasks.length,0);
+
+function show(id){["start","map","quiz","lvlDone","end"].forEach(x=>$(x).classList.toggle("hidden",x!==id));window.scrollTo({top:0});hud()}
+function hud(){
+  if(!S){$("hud").innerHTML="";return}
+  $("hud").innerHTML=`<span class="chip">${esc(S.name)}</span><span class="chip">★ <b>${total()}</b> Punkte</span>`;
+}
+
+/* ---------- Start ---------- */
+$("suggest").addEventListener("click",()=>{$("teamName").value=NAMES[Math.floor(Math.random()*NAMES.length)];$("teamName").focus()});
+$("nameForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const n=$("teamName").value.trim().replace(/\s+/g," ");
+  if(n.length<3){$("nameErr").textContent="Bitte gebt einen Team-Namen mit mindestens 3 Zeichen ein.";return}
+  S={name:n,id:Math.random().toString(36).slice(2,10)+Date.now().toString(36),start:Date.now(),end:null,res:LEVELS.map(()=>[]),finished:false};
+  save();renderMap();show("map");
+});
+
+/* ---------- Level-Karte ---------- */
+function renderMap(){
+  const unlocked=l=>l===0||S.res[l-1].length===LEVELS[l-1].tasks.length;
+  $("levels").innerHTML=LEVELS.map((L,l)=>{
+    const n=S.res[l].length,done=n===L.tasks.length,open=unlocked(l);
+    const btn=done?`<button class="btn2" disabled>Geschafft ✓</button>`:open?`<button class="btn" data-l="${l}">${n?"Weiterspielen":"Starten"}</button>`:`<button class="btn2" disabled>🔒 Gesperrt</button>`;
+    return `<div class="lvl ${done?"done":""} ${open?"":"locked"} ${L.extra?"extra":""}"><div class="ico">${done?"★":L.icon}</div><div>${L.extra?`<span class="tag r">Bonus-Level für die ganz Schnellen</span>`:""}<h2>Level ${l+1}: ${L.name}</h2><div class="muted">${L.tasks.length} ${L.extra?"knifflige ":""}Aufgaben · ${L.pts} Punkte pro Aufgabe${done?` · erreicht: ${levelPts(l)} Punkte`:""}</div><div class="bar"><span style="width:${n/L.tasks.length*100}%"></span></div></div>${btn}</div>`;
+  }).join("");
+  $("mapHint").textContent=lvlDone(LEVELS.length-1)?"Wahnsinn, ihr habt sogar das Bonus-Level geschafft! Weiter zu eurem Ergebnis.":allDone()?"Mission erfüllt! Wer noch Zeit hat, wagt sich an das Bonus-Level. Sonst geht es weiter zu eurem Ergebnis.":"Spielt die Level der Reihe nach. Jedes geschaffte Level schaltet das nächste frei.";
+  $("finishEarly").textContent=allDone()?"Zum Ergebnis":"Jetzt beenden und Ergebnis anzeigen";
+}
+$("levels").addEventListener("click",e=>{const b=e.target.closest("button[data-l]");if(b)startTask(+b.dataset.l)});
+$("finishEarly").addEventListener("click",finish);
+
+/* ---------- Aufgaben ---------- */
+function startTask(l){
+  const i=S.res[l].length;
+  if(i>=LEVELS[l].tasks.length){levelDone(l);return}
+  cur={l,i};tries=0;
+  const T=LEVELS[l].tasks[i];
+  order=shuffle(T.o.map((_,k)=>k));
+  $("qLevel").textContent=`Level ${l+1} · Aufgabe ${i+1} von ${LEVELS[l].tasks.length}`;
+  $("qType").textContent=T.t;
+  $("qText").textContent=T.q;
+  $("opts").innerHTML=order.map(k=>`<button data-k="${k}">${esc(T.o[k])}</button>`).join("");
+  $("fb").innerHTML="";$("next").classList.add("hidden");
+  dots();show("quiz");
+}
+function dots(){
+  const {l,i}=cur;
+  $("dots").innerHTML=LEVELS[l].tasks.map((_,k)=>`<i class="${S.res[l][k]||""} ${k===i?"cur":""}"></i>`).join("");
+}
+$("opts").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-k]");if(!b||b.disabled)return;
+  const T=LEVELS[cur.l].tasks[cur.i],k=+b.dataset.k,P=LEVELS[cur.l].pts;
+  tries++;
+  if(k===0){
+    b.classList.add("right");lock();
+    const r=tries===1?"ok":"half";
+    end(r,`<div class="box expl"><b>${tries===1?`Richtig! +${P} Punkte`:`Richtig im zweiten Versuch! +${P/2} Punkte`}</b><br>${esc(T.e)}</div>`);
+  }else{
+    b.classList.add("wrong");b.disabled=true;
+    if(tries===1){
+      $("fb").innerHTML=`<div class="box hint"><b>Leider nicht. Hier ein Tipp:</b><br>${esc(T.h)}<br><span class="muted">Ihr habt noch einen Versuch für ${P/2} Punkte.</span></div>`;
+    }else{
+      lock();
+      [...$("opts").children].find(x=>x.dataset.k==="0").classList.add("right");
+      end("no",`<div class="box bad"><b>Leider wieder nicht. So geht's:</b><br>${esc(T.e)}</div>`);
+    }
+  }
+});
+function lock(){[...$("opts").children].forEach(x=>x.disabled=true)}
+function end(r,html){
+  S.res[cur.l][cur.i]=r;
+  if(allDone()&&!S.end)S.end=Date.now();
+  save();$("fb").innerHTML=html;dots();hud();
+  $("next").classList.remove("hidden");$("next").focus({preventScroll:true});
+}
+$("next").addEventListener("click",()=>{
+  const {l}=cur;
+  if(S.res[l].length===LEVELS[l].tasks.length)levelDone(l);else startTask(l);
+});
+
+/* ---------- Level geschafft ---------- */
+function levelDone(l){
+  const p=levelPts(l),max=LEVELS[l].pts*LEVELS[l].tasks.length,q=p/max;
+  $("ldStars").textContent=q>=.85?"★★★":q>=.5?"★★☆":"★☆☆";
+  $("ldTitle").textContent=`Level ${l+1} geschafft!`;
+  const msg=["Die Wichtelwerkstatt läuft wieder! Weiter geht's zu den Rentieren.","Die Rentiere sind startklar! Jetzt noch zum Nordpol.","Der Schlitten ist gepackt. Weihnachten ist gerettet! Ihr seid schnell? Dann ist jetzt das geheime Bonus-Level für euch offen.","Ihr habt das Geheimbüro geknackt. Der Weihnachtsmann ist schwer beeindruckt!"][l];
+  $("ldText").textContent=`${p} von ${max} Punkten. ${msg}`;
+  const last=l===LEVELS.length-1;
+  $("ldBack").textContent=last?"Zum Ergebnis":"Zur Mission";
+  $("ldBack").onclick=last?finish:()=>{renderMap();show("map")};
+  show("lvlDone");
+}
+
+/* ---------- Ende & Ranking ---------- */
+let db=null,unsub=null,shared=[];
+const titleFor=p=>lvlDone(LEVELS.length-1)&&levelPts(LEVELS.length-1)>=120?"Weihnachts-Genies":p>=MAX*.85?"Meister-Wichtel":p>=MAX*.6?"Rentier-Profis":p>=MAX*.35?"Fleißige Weihnachtselfen":"Schneeflocken-Team";
+function entry(){return{name:S.name,score:total(),levels:levelsDone(),minutes:Math.round(((S.end||Date.now())-S.start)/60000),at:Date.now()}}
+async function finish(){
+  S.finished=true;save();
+  const E=entry();
+  const t=total(),b=bonus();
+  $("endTitle").textContent=allDone()?"Mission erfüllt!":"Gut gemacht!";
+  $("teacherMsg").textContent=`Teilt jetzt eurer Lehrkraft eure Punktzahl mit: ${t} Punkte!`;
+  $("endRank").innerHTML=`Euer Titel: <b>${esc(titleFor(t))}</b>`;
+  $("scoreBox").innerHTML=[...LEVELS.map((L,l)=>[`Level ${l+1}`,levelPts(l)]),["Zeitbonus",b]].concat([]).map(([a,v])=>`<div><b>${v}</b><small>${a}</small></div>`).join("")+`<div style="grid-column:1/-1;background:var(--red)"><b style="color:#fff">${t} Punkte</b><small>${allDone()?`gesamt · ${E.minutes} Minuten`:"gesamt · Zeitbonus gibt es nur, wenn alle Level geschafft sind"}</small></div>`;
+  // lokal sichern
+  try{const loc=JSON.parse(localStorage.getItem(LKEY)||"{}");loc[S.id]={...E};localStorage.setItem(LKEY,JSON.stringify(loc))}catch(e){}
+  show("end");renderRanking();
+  // gemeinsam sichern
+  if(db){try{await db.doc("ranking/"+S.id).set(E)}catch(e){}}
+}
+function todayStart(){const d=new Date();d.setHours(0,0,0,0);return d.getTime()}
+function renderRanking(){
+  let rows,info;
+  if(db&&shared.length){rows=shared.slice();info="Klassen-Ranking von heute: alle Teams, die ihr Ergebnis abgeschickt haben.";}
+  else{
+    let loc={};try{loc=JSON.parse(localStorage.getItem(LKEY)||"{}")}catch(e){}
+    rows=Object.entries(loc).map(([id,v])=>({id,...v}));
+    info="Alle Teams, die heute auf diesem Tablet gespielt haben. Das Klassen-Ranking macht eure Lehrkraft.";
+  }
+  const t0=todayStart();
+  rows=rows.filter(r=>(r.at||0)>=t0);
+  if(S&&S.finished&&!rows.some(r=>r.id===S.id))rows.push({id:S.id,...entry()});
+  rows.sort((a,b)=>b.score-a.score||b.levels-a.levels||a.minutes-b.minutes);
+  $("rankInfo").textContent=info;
+  let place=0,prev=null;
+  $("rankBody").innerHTML=rows.slice(0,40).map((r,k)=>{
+    if(r.score!==prev){place=k+1;prev=r.score}
+    return `<tr class="${S&&r.id===S.id?"me":""}"><td><span class="medal ${place<=3?"m"+place:""}">${place}</span></td><td>${esc(r.name)}</td><td class="n">${esc(r.levels)}/${LEVELS.length}</td><td class="n">${esc(r.score)}</td></tr>`;
+  }).join("");
+  const me=rows.findIndex(r=>S&&r.id===S.id);
+  if(me>=0&&rows.length>1)$("endRank").innerHTML+=` · Platz <b>${rows.findIndex(r=>r.score===rows[me].score)+1}</b> von ${rows.length}`;
+}
+$("backMap").addEventListener("click",()=>{renderMap();show("map")});
+$("newTeam").addEventListener("click",()=>$("confirmNew").classList.remove("hidden"));
+$("noNew").addEventListener("click",()=>$("confirmNew").classList.add("hidden"));
+$("yesNew").addEventListener("click",()=>{try{localStorage.removeItem(KEY)}catch(e){}S=null;$("confirmNew").classList.add("hidden");$("teamName").value="";show("start")});
+
+/* ---------- Schnee ---------- */
+const sn=$("snow");
+sn.innerHTML=Array.from({length:36},()=>`<i style="left:${Math.random()*100}%;font-size:${8+Math.random()*14}px;animation-duration:${9+Math.random()*12}s;animation-delay:${-Math.random()*20}s">❄</i>`).join("");
+
+/* ---------- Init ---------- */
+S=load();
+if(S&&S.res)LEVELS.forEach((L,l)=>{if(!S.res[l])S.res[l]=[]});
+if(S&&S.res){ if(S.finished){finish()}else{renderMap();show("map")} }else{S=null;show("start")}
+
+(async()=>{
+  try{
+    if(!window.claude||!window.claude.use)return;
+    const d=await window.claude.use("db");if(!d)return;
+    db=d;
+    db.collection("ranking").onSnapshot(snap=>{
+      shared=snap.docs.map(s=>({id:s.id,...s.data()}));
+      if(!$("end").classList.contains("hidden"))renderRanking();
+    },()=>{});
+    if(S&&S.finished){try{await db.doc("ranking/"+S.id).set(entry())}catch(e){}}
+  }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
